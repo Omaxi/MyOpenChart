@@ -1,7 +1,7 @@
 name: Deploy MyOpenChart preview
 on:
   push:
-    branches: [main]
+    branches: [chore/compat-baseline-2.6.0]
     paths:
       - 'site/**'
       - '.github/workflows/myopenchart-pages.yml'
