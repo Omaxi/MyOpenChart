@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyOpenChart — Forex Workstation</title>
+<meta name="description" content="Private Forex charting and backtesting workspace. Import your own OHLC CSV data and replay historical candles.">
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#111722;--panel2:#151d2a;--line:#263244;--muted:#8290a5;--text:#e6edf7;--blue:#2962ff;--green:#26a69a;--red:#ef5350}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#0d121b}
+.brand{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:700;letter-spacing:.2px}.mark{width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#4c83ff,#2146b7);display:grid;place-items:center;font-size:15px}
+.header-right{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.status{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#d9a441}
+main{padding:16px 18px;max-width:1600px;margin:auto}.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+button,.file-label,select{border:1px solid #303c4e;background:var(--panel2);color:var(--text);border-radius:5px;padding:8px 11px;font:inherit;font-size:12px;cursor:pointer}
+button:hover,.file-label:hover{border-color:#5c7bb7;background:#1b2940}button.primary,.file-label.primary{background:#2456d8;border-color:#2456d8;color:white;font-weight:650}
+button:disabled{opacity:.4;cursor:not-allowed}select{min-width:92px}.symbol{font-weight:700;font-size:15px;padding:0 8px}.muted{color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}.chart-panel,.side-panel{background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.chart-head{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line)}.instrument{font-weight:700;font-size:14px}.ohlc{font-size:11px;color:var(--muted);display:flex;gap:13px}
+#chart{height:min(66vh,650px);min-height:390px;width:100%;position:relative}.chart-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);pointer-events:none;padding:20px}.chart-empty strong{display:block;color:#c8d3e2;font-size:17px;margin-bottom:8px}
+.replay{border-top:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.replay input{flex:1;min-width:150px;accent-color:var(--blue)}.replay-time{font-variant-numeric:tabular-nums;color:#b5c2d4;font-size:12px;min-width:150px}
+.side-panel{padding:14px;height:max-content}.side-panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 13px}.metric{padding:12px 0;border-bottom:1px solid var(--line)}.metric:last-child{border:0}.metric-label{font-size:11px;color:var(--muted);margin-bottom:5px}.metric-value{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:14px}
+.drop{border:1px dashed #3a4b63;border-radius:6px;padding:14px;text-align:center;color:var(--muted);font-size:12px;margin-top:12px}.drop.drag{border-color:#6b91ff;background:#16233a}.file-label input{display:none}
+footer{padding:16px 2px;color:#64748b;font-size:11px;display:flex;justify-content:space-between;gap:12px}
+#error{display:none;background:#351d23;border:1px solid #76343d;color:#ffb7bc;padding:10px 12px;border-radius:5px;margin-bottom:12px;font-size:12px;white-space:pre-wrap}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.side-panel{display:grid;grid-template-columns:repeat(2,1fr);gap:0 14px}.side-panel h3,.hint,.drop{grid-column:1/-1}#chart{height:55vh;min-height:340px}}
+@media(max-width:560px){header{padding:0 12px}.header-right{display:none}main{padding:10px}.ohlc{display:none}.side-panel{grid-template-columns:1fr 1fr}.replay-time{min-width:100%;order:-1}footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark">M</span>MyOpenChart <span class="muted" style="font-weight:400;font-size:12px">FOREX WORKSTATION</span></div><div class="header-right"><span class="status"><i class="dot" id="status-dot"></i><span id="status-text">Waiting for CSV data</span></span><span>LOCAL DATA · NO BROKER ORDERS</span></div></header>
+<main>
+<div class="toolbar">
+ <label class="file-label primary">Import CSV<input id="csv-file" type="file" accept=".csv,.txt"></label>
+ <span class="symbol" id="symbol">—</span>
+ <select id="timeframe" aria-label="Chart timeframe"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option><option value="1440">1 day</option></select>
+ <button id="fit">Fit chart</button><button id="reset">Reset replay</button>
+</div>
+<div id="error"></div>
+<div class="workspace">
+<section class="chart-panel">
+ <div class="chart-head"><div><span class="instrument" id="chart-title">Import a Forex CSV to begin</span><span class="muted" style="font-size:11px;margin-left:9px" id="bar-count">No data</span></div><div class="ohlc" id="ohlc"><span>O —</span><span>H —</span><span>L —</span><span>C —</span></div></div>
+ <div id="chart"><div class="chart-empty" id="empty"><div><strong>Your chart starts here</strong>Import an OHLC CSV file to view historical candles.<br>Expected columns: Date, Time, Open, High, Low, Close, Volume.</div></div></div>
+ <div class="replay"><button id="first" disabled>↤</button><button id="prev" disabled>◀</button><button id="play" disabled>▶ Play</button><button id="next" disabled>▶</button><button id="last" disabled>↦</button><input id="scrub" type="range" min="0" max="0" value="0" disabled><span class="replay-time" id="replay-time">No replay loaded</span></div>
+</section>
+<aside class="side-panel">
+ <h3>Market data</h3>
+ <div class="metric"><div class="metric-label">Loaded candles</div><div class="metric-value" id="m-bars">—</div></div>
+ <div class="metric"><div class="metric-label">Visible candle</div><div class="metric-value" id="m-index">—</div></div>
+ <div class="metric"><div class="metric-label">Last close</div><div class="metric-value" id="m-close">—</div></div>
+ <div class="metric"><div class="metric-label">Date range</div><div class="metric-value" style="font-size:12px" id="m-range">—</div></div>
+ <div class="drop" id="drop">You can also drag and drop a CSV file here.</div>
+ <div class="hint">This first preview uses historical data from your computer. CSV timestamps are interpreted as UTC+3 and displayed in UTC+3 (Djibouti time). No broker connection or order execution is enabled.</div>
+</aside>
+</div>
+<footer><span>MyOpenChart · Early preview</span><span>Chart engine: OpenAlgo Charts · Apache-2.0 · Data stays in your browser</span></footer>
+</main>
+<script type="module">
+import { createChart } from 'https://unpkg.com/openalgo-charts@2.6.0/dist/openalgo-charts.mjs';
+const $=id=>document.getElementById(id);
+let chart=null,series=null,bars=[],visible=0,playing=false,timer=null,filename='';
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:5});
+function setError(msg){$('error').style.display=msg?'block':'none';$('error').textContent=msg||''}
+function parseDate(date,time){
+ const s=(date+' '+(time||'')).trim();
+ let m=s.match(/^(\d{4})(\d{2})(\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/);
+ if(!m)m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/);
+ if(m){const ms=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))-3*3600000;return Math.floor(ms/1000)}
+ const d=new Date(s);if(!Number.isNaN(d.getTime()))return Math.floor(d.getTime()/1000);
+ return null;
+}
+function parseCSV(text){
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('The CSV file has no data rows.');
+ const delimiter=[',',';','\t'].sort((a,b)=>lines[0].split(b).length-lines[0].split(a).length)[0];
+ const split=line=>{const out=[];let v='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===delimiter&&!q){out.push(v.trim());v=''}else v+=c}out.push(v.trim());return out};
+ const first=split(lines[0]).map(x=>x.toLowerCase().replace(/[\s_\-]/g,''));
+ const aliases={date:['date','datetime','timestamp','time','gmttime'],time:['time','timeofday'],open:['open','o'],high:['high','h'],low:['low','l'],close:['close','c','last'],volume:['volume','vol','tickvolume','tickvol']};
+ const find=key=>first.findIndex(x=>aliases[key].includes(x));
+ let di=find('date'),ti=find('time'),oi=find('open'),hi=find('high'),li=find('low'),ci=find('close'),vi=find('volume');
+ const hasHeader=oi>=0&&hi>=0&&li>=0&&ci>=0;
+ if(!hasHeader){oi=2;hi=3;li=4;ci=5;vi=6;di=0;ti=1}
+ if(oi<0||hi<0||li<0||ci<0||di<0)throw Error('Could not identify Date, Open, High, Low and Close columns. Please use headers or the format: Date,Time,Open,High,Low,Close,Volume.');
+ const data=lines.slice(hasHeader?1:0).map((line,i)=>{const c=split(line);let time;
+  if(first[di]==='timestamp'||first[di]==='datetime'||(!hasHeader&&ti<0)){const raw=Number(c[di]);time=Number.isFinite(raw)&&raw>1000000000?Math.floor(raw>1e12?raw/1000:raw):parseDate(c[di],'')}
+  else time=parseDate(c[di],ti>=0?c[ti]:'');
+  const b={time,open:Number(c[oi]),high:Number(c[hi]),low:Number(c[li]),close:Number(c[ci]),volume:vi>=0?Number(c[vi])||0:0};
+  if(!Number.isFinite(b.time)||![b.open,b.high,b.low,b.close].every(Number.isFinite))return null;
+  if(b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high))return null;
+  return b;
+ }).filter(Boolean).sort((a,b)=>a.time-b.time);
+ const unique=[];for(const b of data){if(!unique.length||unique[unique.length-1].time!==b.time)unique.push(b)}
+ if(!unique.length)throw Error('No valid OHLC rows were found. Check the date/time and price columns.');
+ return unique;
+}
+function aggregate(source,mins){if(mins===1)return source;const sec=mins*60,map=new Map();for(const b of source){const t=Math.floor(b.time/sec)*sec;let x=map.get(t);if(!x)map.set(t,x={time:t,open:b.open,high:b.high,low:b.low,close:b.close,volume:b.volume});else{x.high=Math.max(x.high,b.high);x.low=Math.min(x.low,b.low);x.close=b.close;x.volume+=b.volume}}return [...map.values()]}
+function initChart(){if(chart)return;chart=createChart($('chart'),{timezone:'Asia/Djibouti'});series=chart.addSeries('candlestick');}
+function dateLabel(t){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Djibouti',year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t*1000))}
+function render(){if(!bars.length)return;initChart();const view=bars.slice(0,visible+1);series.setData(view);$('empty').style.display='none';$('chart-title').textContent=filename.replace(/\.[^.]+$/,'');$('bar-count').textContent=bars.length.toLocaleString()+' bars';$('symbol').textContent=filename.split(/[_.-]/)[0].toUpperCase();$('m-bars').textContent=bars.length.toLocaleString();$('m-index').textContent=(visible+1).toLocaleString()+' / '+bars.length.toLocaleString();$('m-close').textContent=fmt(view[view.length-1].close);$('m-range').textContent=dateLabel(bars[0].time)+' — '+dateLabel(bars[bars.length-1].time);$('replay-time').textContent=dateLabel(view[view.length-1].time);const b=view[view.length-1];$('ohlc').innerHTML='<span>O '+fmt(b.open)+'</span><span>H '+fmt(b.high)+'</span><span>L '+fmt(b.low)+'</span><span>C '+fmt(b.close)+'</span>';$('scrub').value=visible; if(chart&&visible===bars.length-1)chart.fitContent()}
+function controls(on){for(const id of ['first','prev','play','next','last','scrub','reset'])$(id).disabled=!on}
+function stop(){playing=false;clearInterval(timer);$('play').textContent='▶ Play'}
+function step(n){visible=Math.max(0,Math.min(bars.length-1,visible+n));render();if(visible===bars.length-1)stop()}
+function load(file){stop();setError('');const reader=new FileReader();reader.onload=()=>{try{const parsed=parseCSV(String(reader.result));bars=parsed;filename=file.name;visible=bars.length-1;controls(true);$('scrub').max=bars.length-1;$('status-text').textContent='Historical CSV loaded';$('status-dot').style.background='#26a69a';render()}catch(e){setError(e.message);bars=[];controls(false)}};reader.onerror=()=>setError('Could not read this file.');reader.readAsText(file)}
+$('csv-file').addEventListener('change',e=>{if(e.target.files[0])load(e.target.files[0])});
+$('fit').onclick=()=>chart?.fitContent();$('reset').onclick=()=>{stop();visible=bars.length-1;render()};
+$('first').onclick=()=>{stop();step(-visible)};$('prev').onclick=()=>{stop();step(-1)};$('next').onclick=()=>{stop();step(1)};$('last').onclick=()=>{stop();step(bars.length-1-visible)};
+$('scrub').oninput=e=>{stop();visible=+e.target.value;render()};
+$('play').onclick=()=>{if(playing){stop();return}if(visible>=bars.length-1)visible=0;playing=true;$('play').textContent='Ⅱ Pause';timer=setInterval(()=>step(1),350)};
+$('timeframe').onchange=e=>{if(!bars.length)return;const old=bars;bars=aggregate(old,+e.target.value);visible=bars.length-1;$('scrub').max=bars.length-1;render()};
+const drop=$('drop');for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')});for(const ev of ['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')});drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)load(f)});
+window.addEventListener('resize',()=>chart?.resize?.());
+</script>
+</body></html>
