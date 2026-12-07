@@ -14,7 +14,7 @@
  */
 
 import { token as v } from './tokens';
-import { ICON_SIZE, ICON_STROKE, CHROME_ICON_SIZE, CHROME_ICON_STROKE } from 'openalgo-charts/draw';
+import { ICON_STROKE, CHROME_ICON_STROKE } from 'openalgo-charts/draw';
 
 /** Id of the injected `<style>`; one per document. */
 export const WIDGET_STYLE_ID = 'oac-widget-css';
@@ -144,9 +144,9 @@ export const WIDGET_CSS = `
 .oac-widget .oac-btn > b { font-weight: 700; letter-spacing: .3px; }
 .oac-widget .oac-glyph { display: inline-grid; place-items: center; line-height: 0; flex: none; }
 .oac-widget .oac-glyph > svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.oac-widget .oac-glyph--tool > svg { width: ${ICON_SIZE}px; height: ${ICON_SIZE}px; stroke-width: ${ICON_STROKE}; }
-.oac-widget .oac-glyph--chrome > svg { width: ${CHROME_ICON_SIZE}px; height: ${CHROME_ICON_SIZE}px; stroke-width: ${CHROME_ICON_STROKE}; }
-.oac-widget .oac-glyph--text { display: inline-grid; place-items: center; width: ${ICON_SIZE}px; height: ${ICON_SIZE}px;
+.oac-widget .oac-glyph--tool > svg { width: 20px; height: 20px; stroke-width: ${ICON_STROKE}; }
+.oac-widget .oac-glyph--chrome > svg { width: 16px; height: 16px; stroke-width: ${CHROME_ICON_STROKE}; }
+.oac-widget .oac-glyph--text { display: inline-grid; place-items: center; width: 20px; height: 20px;
   font-size: 12px; font-weight: 600; }
 .oac-widget .oac-chev { display: inline-grid; place-items: center; line-height: 0; color: ${v('mut')}; }
 .oac-widget .oac-chev > svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.5;
