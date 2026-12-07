@@ -119,6 +119,19 @@ test('a slow previous timeframe cannot replace a newer selection', async () => {
   h.feed.destroy();
 });
 
+
+test('timeframe changes announce a refresh and retain the last successful candles on failure', async () => {
+  let fail = false;
+  const h = harness(async () => fail ? { ok: false, status: 503 } : response([row()]));
+  await h.feed.selectInterval('1h');
+  fail = true;
+  await h.feed.selectInterval('5m');
+  assert.equal(h.updates.length, 1, 'the prior interval candles remain available');
+  assert.equal(h.statuses.some(status => status.state === 'loading' && status.interval === '5m'), true);
+  assert.equal(h.statuses.at(-1).state, 'stale');
+  h.feed.destroy();
+});
+
 test('destroy aborts requests, removes timers, and suppresses late updates', async () => {
   let finish;
   let signal;
