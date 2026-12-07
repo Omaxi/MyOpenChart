@@ -92,7 +92,7 @@ export default function BtcUsdChart() {
     <div id="playground" className="oac-playground oac-btc-chart" role="region" aria-label="OmaxChart">
       <div className="oac-example">
         <div className="oac-example__stage">
-          <div className="oac-example__chart" ref={host} style={{ height: 'calc(100vh - 68px)', minHeight: 360 }} />
+          <div className="oac-example__chart" ref={host} style={{ height: '100%', minHeight: 0 }} />
           {(!ready || market.state === 'loading') && !unavailable && <div className="oac-example__loading">Loading chart…</div>}
           {market.state === 'error' && <div className="oac-btc-unavailable" role="alert"><strong>Market data is unavailable.</strong><span>Check your connection and try again.</span>{ready && <button type="button" onClick={() => void retry.current?.()}>Retry connection</button>}</div>}
           {market.state === 'stale' && <div className="oac-btc-unavailable" role="alert"><strong>Connection interrupted.</strong><span>Showing the last received candles.</span><button type="button" onClick={() => void retry.current?.()}>Retry</button></div>}
