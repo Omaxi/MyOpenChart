@@ -1,8 +1,8 @@
 ﻿/** Public BTC/USD candles. Prices are accepted only from a validated market response. */
 export const BTC_USD_SOURCE = 'https://developer.gemini.com/trading/rest-api/market-data/list-candles';
 export const BTC_USD_REFRESH_MS = 15000;
-export const BTC_USD_INTERVALS = ['15m', '1h', '4h', '1d'];
-const ENDPOINTS = { '15m': '15m', '1h': '1hr', '4h': '1hr', '1d': '1day' };
+export const BTC_USD_INTERVALS = ['1m', '5m', '15m', '1h', '4h', '1d'];
+const ENDPOINTS = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1hr', '4h': '1hr', '1d': '1day' };
 const CANDLE_URL = 'https://api.gemini.com/v2/candles/btcusd/';
 
 /** @typedef {{time: number, open: number, high: number, low: number, close: number, volume: number}} Candle */
