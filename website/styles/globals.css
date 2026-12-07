@@ -165,7 +165,7 @@
 .oac-action:hover svg, .oac-text-link:hover svg { transform: translateX(3px); }
 .oac-action:focus-visible, .oac-text-link:focus-visible, .oac-theme-toggle:focus-visible { outline: 2px solid var(--oac-accent); outline-offset: 5px; }
 .oac-hero__note { font-size: 11px; margin-top: 18px; color: var(--oac-muted); letter-spacing: .015em; }
-.oac-playground { width: 100%; max-width: 1160px; position: relative; margin: 58px auto 0; border: 1px solid var(--oac-card-border); border-radius: 12px; background: var(--oac-card); }
+.oac-playground { width: 100%; max-width: 1340px; position: relative; margin: 58px auto 0; border: 1px solid var(--oac-card-border); border-radius: 12px; background: var(--oac-card); }
 .oac-playground__rim { display: none; }
 .oac-playground__header { padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; letter-spacing: -.01em; }
 .oac-playground__name { display: flex; align-items: center; gap: 10px; font-weight: 500; }
