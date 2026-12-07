@@ -277,6 +277,124 @@ export function openFlyout(opts) {
   return m;
 }
 
+
+/**
+ * The complete drawing catalog, opened from the cursor/mouse button. Unlike
+ * a group flyout it uses the available chart width and lays every group out
+ * side by side, so users can see the whole tool library at once.
+ */
+export function openDrawingCatalog(opts) {
+  closeFlyout();
+  hideRailTip();
+  const { anchor } = opts;
+  const panel = document.createElement('div');
+  panel.className = 'fly fly--catalog';
+  panel.setAttribute('role', 'menu');
+  panel.setAttribute('aria-label', 'All drawing tools');
+  panel.tabIndex = -1;
+
+  const tools = [];
+  for (const group of opts.groups) {
+    if (group.sep) continue;
+    const section = document.createElement('section');
+    section.className = 'fly__section';
+    const heading = document.createElement('div');
+    heading.className = 'fly__head';
+    heading.textContent = group.title;
+    section.appendChild(heading);
+    for (const item of group.items) {
+      if (!item.tool) continue;
+      const id = item.tool;
+      const pinned = opts.isPinned(id);
+      const chord = opts.chordOf(id);
+      const row = document.createElement('div');
+      row.className = 'fly__row';
+      row.setAttribute('role', 'menuitemradio');
+      row.setAttribute('aria-checked', String(opts.armed === id));
+      row.tabIndex = -1;
+      row.dataset.tool = id;
+      row.innerHTML =
+        '<span class="fly__glyph">' + toolGlyph(id) + '</span>' +
+        '<span class="fly__name">' + esc(opts.nameOf(id)) + '</span>' +
+        '<button type="button" class="fly__star" tabindex="-1" aria-pressed="' + pinned + '"' +
+          ' aria-label="' + (pinned ? 'Unpin from left toolbar' : 'Pin to left toolbar') + '">' +
+          chromeGlyph(pinned ? 'star-filled' : 'star') + '</button>' +
+        '<kbd class="fly__chord">' + (chord ? esc(chord) : '') + '</kbd>';
+      row.addEventListener('click', (e) => {
+        const star = e.target.closest ? e.target.closest('.fly__star') : null;
+        e.stopPropagation();
+        if (star) {
+          const on = !opts.isPinned(id);
+          opts.onPin(id, on);
+          star.setAttribute('aria-pressed', String(on));
+          star.setAttribute('aria-label', on ? 'Unpin from left toolbar' : 'Pin to left toolbar');
+          star.innerHTML = chromeGlyph(on ? 'star-filled' : 'star');
+          return;
+        }
+        closeFlyout();
+        opts.onPick(id);
+      });
+      section.appendChild(row);
+      tools.push(row);
+    }
+    if (section.querySelector('.fly__row')) panel.appendChild(section);
+  }
+
+  panel.addEventListener('keydown', (e) => {
+    const rows = Array.from(panel.querySelectorAll('.fly__row'));
+    const cur = e.target.closest ? e.target.closest('.fly__row') : null;
+    const at = rows.indexOf(cur);
+    const go = (i) => { if (rows.length) rows[(i + rows.length) % rows.length].focus(); };
+    let handled = true;
+    switch (e.key) {
+      case 'ArrowDown': go(at + 1); break;
+      case 'ArrowUp': go(at - 1); break;
+      case 'Home': go(0); break;
+      case 'End': go(rows.length - 1); break;
+      case 'ArrowRight': if (cur) cur.querySelector('.fly__star').focus(); break;
+      case 'ArrowLeft': if (cur && e.target.closest('.fly__star')) cur.focus(); else handled = false; break;
+      case 'Enter':
+      case ' ':
+        if (!cur) { handled = false; break; }
+        if (e.target.closest('.fly__star')) {
+          const star = cur.querySelector('.fly__star');
+          const id = cur.dataset.tool;
+          const on = !opts.isPinned(id);
+          opts.onPin(id, on);
+          star.setAttribute('aria-pressed', String(on));
+          star.setAttribute('aria-label', on ? 'Unpin from left toolbar' : 'Pin to left toolbar');
+          star.innerHTML = chromeGlyph(on ? 'star-filled' : 'star');
+        } else {
+          closeFlyout();
+          opts.onPick(cur.dataset.tool);
+          anchor.focus();
+        }
+        break;
+      case 'Escape': closeFlyout(); anchor.focus(); break;
+      default: handled = false;
+    }
+    if (handled) { e.preventDefault(); e.stopPropagation(); }
+  });
+
+  const onOutside = (e) => {
+    if (panel.contains(e.target) || anchor.contains(e.target)) return;
+    closeFlyout();
+  };
+  document.addEventListener('pointerdown', onOutside, true);
+  layerHost().appendChild(panel);
+  const edge = anchorBox(anchor, opts.edge);
+  const left = Math.max(8, Math.min(edge.right + 8, window.innerWidth - 300));
+  const top = Math.max(8, Math.min(edge.top, window.innerHeight - Math.min(panel.offsetHeight, window.innerHeight - 16) - 8));
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+  panel.style.width = Math.max(280, window.innerWidth - left - 16) + 'px';
+  panel.style.maxHeight = Math.max(180, window.innerHeight - top - 16) + 'px';
+  anchor.setAttribute('aria-expanded', 'true');
+  fly = { el: panel, anchor, onOutside };
+  panel.focus();
+  return panel;
+}
+
 // ── small context menu ─────────────────────────────────────────────────
 // Right-click on a rail button: pin or unpin, remove everything. Rows are
 // `{ label, icon, tool, onSelect, danger, disabled }`; `tool` draws a tool
@@ -374,6 +492,18 @@ export const RAIL_FLYOUT_CSS = `
 .fly__star > svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.5;
   stroke-linecap: round; stroke-linejoin: round; }
 .fly__star[aria-pressed="false"] > svg { fill: none; }
+
+.fly--catalog { min-width: 280px; max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-content: start; align-items: start; gap: 8px 18px; padding: 12px; overflow: auto; }
+.fly--catalog .fly__section { min-width: 0; }
+.fly--catalog .fly__head { padding: 6px 8px 7px; margin-bottom: 3px; border-bottom: 1px solid var(--bd-soft);
+  color: var(--mut); font-size: 10px; font-weight: 700; letter-spacing: .8px; }
+.fly--catalog .fly__row { min-width: 0; padding: 3px 5px; gap: 6px; }
+.fly--catalog .fly__glyph { width: 22px; height: 22px; }
+.fly--catalog .fly__glyph > svg { width: 21px; height: 21px; }
+.fly--catalog .fly__chord { min-width: 34px; }
+@media (max-width: 760px) { .fly--catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .fly--catalog { grid-template-columns: minmax(0, 1fr); } }
 
 .rail-menu { position: fixed; z-index: 61; min-width: 190px; padding: 5px; background: var(--panel);
   border: 1px solid var(--bd); border-radius: 9px; box-shadow: 0 12px 34px rgba(0,0,0,.5); }
