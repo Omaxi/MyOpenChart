@@ -1,5 +1,4 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { useTheme } from 'next-themes';
 import { BTC_USD_INTERVALS, BTC_USD_SOURCE, createBtcUsdFeed } from '../lib/market-data/btc-usd.mjs';
 
 type MarketStatus = {
@@ -20,8 +19,9 @@ export default function BtcUsdChart() {
   const retry = useRef<(() => Promise<void>) | null>(null);
   const [market, setMarket] = useState<MarketStatus>({ state: 'loading', interval: '1h' });
   const [ready, setReady] = useState(false);
-  const { resolvedTheme } = useTheme();
-  const dark = resolvedTheme !== 'light';
+  // Match the official OpenAlgo live chart embed: keep the chart itself dark
+  // even when the documentation page uses its light theme.
+  const dark = true;
 
   useEffect(() => {
     let cancelled = false;
