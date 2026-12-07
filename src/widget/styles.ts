@@ -247,7 +247,17 @@ export const WIDGET_CSS = `
 .oac-widget .oac-rail__btn.is-held::after, .oac-widget .oac-rail__btn[data-mode="strong"]::after { background: ${v('acc-2')}; }
 .oac-widget .oac-rail__btn[data-mode="weak"]::after { border: 1.5px solid ${v('acc-2')}; width: 4px; height: 4px; }
 .oac-widget .oac-rail__sep { width: 22px; height: 1px; background: ${v('bd-soft')}; margin: 4px 0; flex: none; }
-.oac-widget .oac-rail__favs { display: contents; }
+.oac-widget .oac-rail__favs { display: flex; align-items: center; gap: 3px; }
+/* Pinned tools live in a compact, fixed dock over the chart's bottom-right corner. */
+.oac-widget .oac-rail-favs-dock { position: absolute; right: 12px; bottom: 12px; z-index: 24;
+  max-width: min(60%, 520px); overflow-x: auto; overflow-y: hidden; padding: 5px;
+  background: ${v('panel')}; border: 1px solid ${v('bd')}; border-radius: 9px;
+  box-shadow: ${v('shadow')}; scrollbar-width: thin; }
+.oac-widget .oac-rail-favs-dock[hidden] { display: none; }
+.oac-widget .oac-rail-favs-dock .oac-rail__btn { width: 34px; height: 32px; flex: 0 0 34px;
+  background: transparent; }
+.oac-widget .oac-rail-favs-dock .oac-rail__btn.is-on { background: ${v('on-bg')}; }
+
 .oac-widget .oac-rail__ctl { margin-top: auto; position: sticky; bottom: 0; display: flex; flex-direction: column;
   align-items: center; gap: 2px; width: 100%; padding: 4px 0 6px; background: ${v('panel-2')};
   border-top: 1px solid ${v('bd-soft')}; flex: none; }
