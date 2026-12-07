@@ -731,3 +731,11 @@ body:has(.oac-btc-chart) .oac-btc-chart .oac-example__chart {
   height: 100% !important;
   min-height: 0 !important;
 }
+
+
+/* OmaxChart homepage: remove the OpenAlgo branding, Objects and Data controls. */
+.oac-btc-chart .oac-topbar__branding-slot,
+.oac-btc-chart .oac-topbar__objects,
+.oac-btc-chart .oac-topbar__data {
+  display: none !important;
+}
