@@ -691,3 +691,35 @@ body:has(.oac-btc-chart) .oac-site-root {
     min-height: 300px;
   }
 }
+
+
+/* OmaxChart homepage: keep only the chart workspace visible. */
+body:has(.oac-btc-chart) .nextra-nav-container,
+body:has(.oac-btc-chart) .nextra-sidebar-container,
+body:has(.oac-btc-chart) .nextra-toc {
+  display: none !important;
+}
+body:has(.oac-btc-chart) main,
+body:has(.oac-btc-chart) .nextra-content,
+body:has(.oac-btc-chart) .nextra-content-container {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body:has(.oac-btc-chart) .oac-playground.oac-btc-chart {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+body:has(.oac-btc-chart) .oac-btc-chart .oac-example {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+body:has(.oac-btc-chart) .oac-btc-chart .oac-example__chart {
+  height: calc(100vh - 68px) !important;
+  min-height: 360px !important;
+}
