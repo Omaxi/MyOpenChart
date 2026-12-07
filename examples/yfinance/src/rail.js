@@ -5,7 +5,7 @@ import {
 import { el, inTextField, MOD } from './ui.js';
 import {
   RAIL_FLYOUT_CSS, toolGlyph, chromeGlyph, attachRailTip, hideRailTip, refreshTipLabel,
-  openFlyout, closeFlyout, flyoutOpen, flyoutEl, openRailMenu, closeRailMenu, railMenuOpen,
+  openFlyout, openDrawingCatalog, closeFlyout, flyoutOpen, flyoutEl, openRailMenu, closeRailMenu, railMenuOpen,
 } from './rail-flyout.js';
 import { historyPress, historyReady, initHistory, onHistoryChange } from './history.js';
 
@@ -354,10 +354,32 @@ function cursorButton() {
   const b = makeBtn({
     cls: 'rail__tool',
     glyph: toolGlyph('cursor'),
-    tip: () => ({ title: 'Cursor', chord: 'Esc', side: 'right' }),
-    onClick: () => { setDrawLock(false); arm(null); },
+    tip: () => ({ title: 'Mouse / Drawing tools', chord: 'Esc', sub: 'Open the complete drawing library', side: 'right' }),
+    onClick: () => {
+      if (flyoutOpen() && flyoutEl()?.classList.contains('fly--catalog')) { closeFlyout(); return; }
+      setDrawLock(false);
+      arm(null);
+      openDrawingCatalog({
+        anchor: b,
+        edge: el('rail'),
+        groups: RAIL_GROUPS,
+        armed: null,
+        nameOf: toolName,
+        chordOf,
+        isPinned: isFavorite,
+        onPick: (tool) => {
+          const group = RAIL_GROUPS.find((g) => g.id && g.items?.some((item) => item.tool === tool));
+          if (group) { prefs.last[group.id] = tool; savePrefs(); }
+          setDrawLock(false);
+          arm(tool);
+        },
+        onPin: (tool, on) => toggleFavorite(tool, on),
+      });
+    },
   });
   b.dataset.tools = '';
+  b.setAttribute('aria-haspopup', 'menu');
+  b.setAttribute('aria-expanded', 'false');
   return b;
 }
 
