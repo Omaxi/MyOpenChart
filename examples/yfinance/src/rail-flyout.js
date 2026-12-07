@@ -293,7 +293,6 @@ export function openDrawingCatalog(opts) {
   panel.setAttribute('aria-label', 'All drawing tools');
   panel.tabIndex = -1;
 
-  const tools = [];
   for (const group of opts.groups) {
     if (group.sep) continue;
     const section = document.createElement('section');
@@ -305,6 +304,7 @@ export function openDrawingCatalog(opts) {
     for (const item of group.items) {
       if (!item.tool) continue;
       const id = item.tool;
+      if (opts.hasTool && !opts.hasTool(id)) continue;
       const pinned = opts.isPinned(id);
       const chord = opts.chordOf(id);
       const row = document.createElement('div');
@@ -335,7 +335,6 @@ export function openDrawingCatalog(opts) {
         opts.onPick(id);
       });
       section.appendChild(row);
-      tools.push(row);
     }
     if (section.querySelector('.fly__row')) panel.appendChild(section);
   }
@@ -384,7 +383,8 @@ export function openDrawingCatalog(opts) {
   layerHost().appendChild(panel);
   const edge = anchorBox(anchor, opts.edge);
   const left = Math.max(8, Math.min(edge.right + 8, window.innerWidth - 300));
-  const top = Math.max(8, Math.min(edge.top, window.innerHeight - Math.min(panel.offsetHeight, window.innerHeight - 16) - 8));
+  const panelHeight = panel.offsetHeight || Math.min(560, window.innerHeight - 24);
+  const top = Math.max(8, Math.min(edge.top, window.innerHeight - Math.min(panelHeight, window.innerHeight - 16) - 8));
   panel.style.left = left + 'px';
   panel.style.top = top + 'px';
   panel.style.width = Math.max(280, window.innerWidth - left - 16) + 'px';
