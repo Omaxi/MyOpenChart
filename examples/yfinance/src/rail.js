@@ -363,6 +363,7 @@ function cursorButton() {
         anchor: b,
         edge: el('rail'),
         groups: RAIL_GROUPS,
+        hasTool: hasDrawingTool,
         armed: null,
         nameOf: toolName,
         chordOf,
