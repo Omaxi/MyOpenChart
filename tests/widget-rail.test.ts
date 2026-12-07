@@ -81,10 +81,10 @@ describe('building the rail', () => {
   });
 
   it('restricts itself to the tools a host names and seeds the pins it asks for', () => {
-    const { rail } = make({ rail: { tools: ['trend-line', 'rectangle'], favorites: ['rectangle', 'nonsense'] } });
+    const { rail, root } = make({ rail: { tools: ['trend-line', 'rectangle'], favorites: ['rectangle', 'nonsense'] } });
     expect(rail.querySelectorAll('.oac-rail__group').map((b) => b.dataset.group)).toEqual(['lines', 'shapes']);
     expect(groupBtn(rail, 'lines').dataset.tools).toBe('trend-line');
-    expect(rail.querySelectorAll('.oac-rail__fav').map((b) => b.dataset.tools)).toEqual(['rectangle']);
+    expect(root.querySelectorAll('.oac-rail-favs-dock .oac-rail__fav').map((b) => b.dataset.tools)).toEqual(['rectangle']);
   });
 });
 
@@ -164,7 +164,7 @@ describe('arming a tool', () => {
     // One name, the pressed state saying it is pinned.
     expect(star.getAttribute('aria-label')).toBe('Pin to rail');
     expect(root.querySelector('.oac-fly')).not.toBeNull();   // pinning keeps the list open
-    const fav = rail.querySelector('.oac-rail__fav') as FakeElement;
+    const fav = root.querySelector('.oac-rail-favs-dock .oac-rail__fav') as FakeElement;
     expect(fav.dataset.tools).toBe('ellipse');
     // Not the name of the group button that may show the same tool.
     expect(fav.getAttribute('aria-label')).toBe('Ellipse (pinned)');
@@ -173,7 +173,7 @@ describe('arming a tool', () => {
     const unpin = root.querySelector('.oac-menu .oac-menu__row') as FakeElement;
     expect(unpin.textContent).toBe('Unpin from rail');
     unpin.click();
-    expect(rail.querySelector('.oac-rail__fav')).toBeNull();
+    expect(root.querySelector('.oac-rail-favs-dock .oac-rail__fav')).toBeNull();
   });
 
   it('a double-click holds the tool until Escape; the rail shows the hold', () => {
@@ -446,6 +446,6 @@ describe('preferences', () => {
     const b = make();
     b.w.restoreState(state);
     expect(b.w.draw.magnetMode()).toBe('weak');
-    expect(b.rail.querySelectorAll('.oac-rail__fav').map((f) => f.dataset.tools)).toEqual(['circle']);
+    expect(b.root.querySelectorAll('.oac-rail-favs-dock .oac-rail__fav').map((f) => f.dataset.tools)).toEqual(['circle']);
   });
 });
