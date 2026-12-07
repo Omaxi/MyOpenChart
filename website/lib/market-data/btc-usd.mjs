@@ -116,8 +116,8 @@ export function createBtcUsdFeed({
       if (!Object.hasOwn(ENDPOINTS, nextInterval)) throw new Error('Unsupported BTC/USD interval.');
       if (disposed) return;
       interval = nextInterval;
-      hasData = false;
-      lastUpdate = undefined;
+      // Keep the last successful bars available until the new interval arrives.
+      onStatus({ state: 'loading', interval: nextInterval, ...lastUpdate });
       await refresh();
     },
     refresh,
