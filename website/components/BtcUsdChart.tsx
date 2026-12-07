@@ -104,7 +104,7 @@ export default function BtcUsdChart() {
       </div>
       <div className="oac-example">
         <div className="oac-example__stage">
-          <div className="oac-example__chart" ref={host} style={{ height: 660 }} />
+          <div className="oac-example__chart" ref={host} style={{ height: 'calc(100vh - 150px)', minHeight: 420 }} />
           {(!ready || market.state === 'loading') && !unavailable && <div className="oac-example__loading">Loading BTC/USD market data…</div>}
           {market.state === 'error' && <div className="oac-btc-unavailable" role="alert"><strong>BTC/USD data is unavailable.</strong><span>Check your connection and try again.</span>{ready && <button type="button" onClick={() => void retry.current?.()}>Retry connection</button>}</div>}
         </div>
