@@ -17,6 +17,7 @@ export default function BtcUsdChart() {
   const retry = useRef<(() => Promise<void>) | null>(null);
   const [market, setMarket] = useState<MarketStatus>({ state: 'loading', interval: '1h' });
   const [ready, setReady] = useState(false);
+  const [hasBars, setHasBars] = useState(false);
   // Keep the chart dark, independently of the documentation theme.
   const dark = true;
 
@@ -27,6 +28,7 @@ export default function BtcUsdChart() {
     let lastInterval: string | undefined;
     const unsubscribers: Array<() => void> = [];
     setReady(false);
+    setHasBars(false);
     setMarket({ state: 'loading', interval: '1h' });
     (async () => {
       try {
@@ -38,7 +40,7 @@ export default function BtcUsdChart() {
         widget = module.createWidget(host.current, {
           symbol: 'BTCUSD', interval: '1h', intervals: BTC_USD_INTERVALS,
           theme: dark ? 'dark' : 'light', timezone: 'UTC', persist: false,
-          statusline: false,
+          statusline: false, bottombar: false,
         });
         widget.chart.addIndicator('supertrend', { period: 10, multiplier: 3 });
         const momentum = widget.chart.addIndicator('macd', {
@@ -59,13 +61,13 @@ export default function BtcUsdChart() {
             widget.series.setData(bars);
             if (lastInterval !== interval) widget.chart.resetScale();
             lastInterval = interval;
+            setHasBars(true);
           },
           onStatus: (status: MarketStatus) => { if (!cancelled) setMarket(status); },
         });
         retry.current = () => feed!.refresh();
         unsubscribers.push(widget.on('interval', ({ interval }) => {
-          widget!.series.setData([]);
-          lastInterval = undefined;
+          // Keep the previous candles visible while the newly selected interval loads.
           void feed!.selectInterval(interval);
         }));
         unsubscribers.push(widget.on('symbol', ({ symbol }) => {
@@ -93,7 +95,8 @@ export default function BtcUsdChart() {
       <div className="oac-example">
         <div className="oac-example__stage">
           <div className="oac-example__chart" ref={host} style={{ height: '100%', minHeight: 0 }} />
-          {(!ready || market.state === 'loading') && !unavailable && <div className="oac-example__loading">Loading chart…</div>}
+          {(!ready || (!hasBars && market.state === 'loading')) && !unavailable && <div className="oac-example__loading">Loading chart…</div>}
+          {ready && hasBars && market.state === 'loading' && <div className="oac-example__updating" role="status">Updating {market.interval}…</div>}
           {market.state === 'error' && <div className="oac-btc-unavailable" role="alert"><strong>Market data is unavailable.</strong><span>Check your connection and try again.</span>{ready && <button type="button" onClick={() => void retry.current?.()}>Retry connection</button>}</div>}
           {market.state === 'stale' && <div className="oac-btc-unavailable" role="alert"><strong>Connection interrupted.</strong><span>Showing the last received candles.</span><button type="button" onClick={() => void retry.current?.()}>Retry</button></div>}
         </div>
