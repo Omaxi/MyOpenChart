@@ -46,9 +46,9 @@ test('drops the incomplete leading four-hour bucket instead of inventing its ope
 test('uses verified endpoint interval names and publishes real response values', async () => {
   const urls = [];
   const h = harness(async url => { urls.push(url); return response([row()]); });
-  for (const interval of ['15m', '1h', '4h', '1d']) await h.feed.selectInterval(interval);
-  assert.deepEqual(urls.map(url => url.split('/').pop()), ['15m', '1hr', '1hr', '1day']);
-  assert.equal(h.updates.length, 4);
+  for (const interval of ['1m', '5m', '15m', '1h', '4h', '1d']) await h.feed.selectInterval(interval);
+  assert.deepEqual(urls.map(url => url.split('/').pop()), ['1m', '5m', '15m', '1hr', '1hr', '1day']);
+  assert.equal(h.updates.length, 6);
   assert.equal(h.updates[3].bars[0].close, 102);
   assert.equal(h.statuses.at(-1).state, 'connected');
   assert.equal(h.statuses.at(-1).updatedAt, 123456);
@@ -60,7 +60,7 @@ test('uses verified endpoint interval names and publishes real response values',
 test('rejects unsupported timeframes without requesting mislabeled data', async () => {
   let calls = 0;
   const h = harness(async () => { calls++; return response([row()]); });
-  await assert.rejects(h.feed.selectInterval('5m'), /interval/i);
+  await assert.rejects(h.feed.selectInterval('2m'), /interval/i);
   assert.equal(calls, 0);
   h.feed.destroy();
 });
