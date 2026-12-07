@@ -805,14 +805,18 @@ export function mountRail(ctx: WidgetContext, host: HTMLElement, opts: RailOptio
 
   // ── favourites ───────────────────────────────────────────────────────
   let favWrap: HTMLElement | null = null;
+  const favDock = h(doc, 'div', 'oac-rail-favs-dock', { role: 'toolbar', 'aria-label': widgetText(ctx, 'Favorite drawing tools') });
+  // The chart element sits beside the rail inside the positioned stage. Keep
+  // favorites in that stage so they float over the chart, not in the rail.
+  (opts.cursorTarget?.parentElement ?? host.parentElement)?.appendChild(favDock);
   const favorites = (): string[] => prefs.favorites.slice();
   const isFavorite = (id: string): boolean => prefs.favorites.includes(id);
   const renderFavorites = (): void => {
     if (favWrap === null) return;
     favWrap.textContent = '';
     const favs = prefs.favorites.filter((id) => hasDrawingTool(id));
+    favDock.hidden = favs.length === 0;
     if (favs.length === 0) return;
-    favWrap.appendChild(sep());
     for (const id of favs) favWrap.appendChild(favoriteButton(id));
   };
   const toggleFavorite = (id: string, on: boolean = !isFavorite(id)): void => {
@@ -826,7 +830,10 @@ export function mountRail(ctx: WidgetContext, host: HTMLElement, opts: RailOptio
   };
 
   // ── the rail itself ──────────────────────────────────────────────────
-  const buttons = (): HTMLElement[] => Array.from(host.querySelectorAll('.oac-rail__btn')) as HTMLElement[];
+  const buttons = (): HTMLElement[] => [
+    ...Array.from(host.querySelectorAll('.oac-rail__btn')) as HTMLElement[],
+    ...Array.from(favWrap?.querySelectorAll('.oac-rail__btn') ?? []) as HTMLElement[],
+  ];
   /** One tab stop for the whole rail: the arrow keys do the rest. */
   const setRoving = (target: HTMLElement): void => {
     for (const b of buttons()) b.tabIndex = b === target ? 0 : -1;
@@ -835,8 +842,9 @@ export function mountRail(ctx: WidgetContext, host: HTMLElement, opts: RailOptio
   const build = (): void => {
     host.textContent = '';
     host.appendChild(cursorButton());
+    favDock.textContent = '';
     favWrap = h(doc, 'div', 'oac-rail__favs');
-    host.appendChild(favWrap);
+    favDock.appendChild(favWrap);
     renderFavorites();
     host.appendChild(sep());
     for (const g of RAIL_GROUPS) {
@@ -850,7 +858,10 @@ export function mountRail(ctx: WidgetContext, host: HTMLElement, opts: RailOptio
   const sync = (toolIn: string | null): void => {
     const tool = toolIn ?? null;
     let armed: HTMLElement | null = null;
-    for (const b of Array.from(host.querySelectorAll('.oac-rail__tool')) as HTMLElement[]) {
+    for (const b of [
+      ...Array.from(host.querySelectorAll('.oac-rail__tool')) as HTMLElement[],
+      ...Array.from(favWrap?.querySelectorAll('.oac-rail__tool') ?? []) as HTMLElement[],
+    ]) {
       const tools = (b.dataset.tools ?? '').split(',').filter(Boolean);
       const on = tool === null ? tools.length === 0 : tools.includes(tool);
       b.classList.toggle('is-on', on);
@@ -869,7 +880,7 @@ export function mountRail(ctx: WidgetContext, host: HTMLElement, opts: RailOptio
       ctx.tips.refreshLabel(b);
     }
     const active = doc.activeElement;
-    if (armed !== null && !(active !== null && host.contains(active))) setRoving(armed);
+    if (armed !== null && !(active !== null && (host.contains(active) || favDock.contains(active)))) setRoving(armed);
     armCursor(tool);
     refreshControls();
   };
@@ -942,6 +953,7 @@ export function mountRail(ctx: WidgetContext, host: HTMLElement, opts: RailOptio
       keys.destroy();
       armCursor(null);
       fold.destroy();
+      favDock.remove();
       host.textContent = '';
     },
   };
