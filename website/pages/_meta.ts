@@ -27,7 +27,7 @@ export default {
   api: {
     title: 'API Reference',
     type: 'page',
-    href: '/openalgo-charts/api/index.html',
+    href: '/MyOpenChart/api/index.html',
     newWindow: true,
   },
 };
