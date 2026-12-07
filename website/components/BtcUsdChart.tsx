@@ -1,5 +1,5 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
-import { BTC_USD_INTERVALS, BTC_USD_SOURCE, createBtcUsdFeed } from '../lib/market-data/btc-usd.mjs';
+import React, { useEffect, useRef, useState } from 'react';
+import { BTC_USD_INTERVALS, createBtcUsdFeed } from '../lib/market-data/btc-usd.mjs';
 
 type MarketStatus = {
   state: 'loading' | 'connected' | 'error' | 'stale';
@@ -12,15 +12,12 @@ type MarketStatus = {
 
 type Widget = ReturnType<(typeof import('../lib/oac/openalgo-charts.widget.mjs'))['createWidget']>;
 
-const priceFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
-
 export default function BtcUsdChart() {
   const host = useRef<HTMLDivElement>(null);
   const retry = useRef<(() => Promise<void>) | null>(null);
   const [market, setMarket] = useState<MarketStatus>({ state: 'loading', interval: '1h' });
   const [ready, setReady] = useState(false);
-  // Match the official OpenAlgo live chart embed: keep the chart itself dark
-  // even when the documentation page uses its light theme.
+  // Keep the chart dark, independently of the documentation theme.
   const dark = true;
 
   useEffect(() => {
@@ -41,6 +38,7 @@ export default function BtcUsdChart() {
         widget = module.createWidget(host.current, {
           symbol: 'BTCUSD', interval: '1h', intervals: BTC_USD_INTERVALS,
           theme: dark ? 'dark' : 'light', timezone: 'UTC', persist: false,
+          statusline: false,
         });
         widget.chart.addIndicator('supertrend', { period: 10, multiplier: 3 });
         const momentum = widget.chart.addIndicator('macd', {
@@ -89,30 +87,16 @@ export default function BtcUsdChart() {
   }, [dark]);
 
   const unavailable = market.state === 'error' || market.state === 'stale';
-  const statusLabel = market.state === 'loading' ? 'Connecting to market data'
-    : market.state === 'stale' ? 'Disconnected · Last known data'
-      : market.state === 'error' ? 'Market data unavailable' : 'Real market data';
-  const syncTime = market.updatedAt ? new Date(market.updatedAt).toLocaleTimeString('en-GB', { hour12: false }) : null;
-  const candleTime = market.barTime ? new Date(market.barTime * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : undefined;
 
   return (
-    <div id="playground" className="oac-playground oac-btc-chart oac-intro oac-intro--chart" role="region" aria-label="Live BTC/USD chart">
-      <div className="oac-playground__rim" aria-hidden="true" />
-      <div className="oac-playground__header">
-        <div className="oac-playground__name"><span className="oac-btc-symbol" aria-hidden="true">₿</span><span>Bitcoin <span className="oac-btc-pair">/ US Dollar</span></span>{market.close !== undefined && <span className="oac-btc-price" title={candleTime ? `Latest available candle: ${candleTime}` : undefined}>{priceFormat.format(market.close)}</span>}</div>
-        <span className="oac-playground__demo-label oac-market-status" role="status" data-state={market.state}><span className="oac-status-dot" /> {statusLabel}</span>
-      </div>
+    <div id="playground" className="oac-playground oac-btc-chart" role="region" aria-label="OmaxChart">
       <div className="oac-example">
         <div className="oac-example__stage">
-          <div className="oac-example__chart" ref={host} style={{ height: 'calc(100vh - 150px)', minHeight: 420 }} />
-          {(!ready || market.state === 'loading') && !unavailable && <div className="oac-example__loading">Loading BTC/USD market data…</div>}
-          {market.state === 'error' && <div className="oac-btc-unavailable" role="alert"><strong>BTC/USD data is unavailable.</strong><span>Check your connection and try again.</span>{ready && <button type="button" onClick={() => void retry.current?.()}>Retry connection</button>}</div>}
+          <div className="oac-example__chart" ref={host} style={{ height: 'calc(100vh - 68px)', minHeight: 360 }} />
+          {(!ready || market.state === 'loading') && !unavailable && <div className="oac-example__loading">Loading chart…</div>}
+          {market.state === 'error' && <div className="oac-btc-unavailable" role="alert"><strong>Market data is unavailable.</strong><span>Check your connection and try again.</span>{ready && <button type="button" onClick={() => void retry.current?.()}>Retry connection</button>}</div>}
+          {market.state === 'stale' && <div className="oac-btc-unavailable" role="alert"><strong>Connection interrupted.</strong><span>Showing the last received candles.</span><button type="button" onClick={() => void retry.current?.()}>Retry</button></div>}
         </div>
-      </div>
-      {market.state === 'stale' && <div className="oac-btc-stale" role="alert"><span>Connection interrupted. Showing the last received candles.</span><button type="button" onClick={() => void retry.current?.()}>Retry</button></div>}
-      <div className="oac-playground__footer oac-btc-footer">
-        <span>Draw an idea. Add an indicator.</span>
-        <span className="oac-btc-source"><a href={BTC_USD_SOURCE} target="_blank" rel="noreferrer">Source: Gemini</a><span>Refreshes every 15s</span>{syncTime && <span title={candleTime ? `Latest available candle: ${candleTime}` : undefined}>Synced {syncTime}</span>}</span>
       </div>
     </div>
   );
