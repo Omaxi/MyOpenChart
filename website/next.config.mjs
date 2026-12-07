@@ -1,6 +1,6 @@
 import nextra from 'nextra';
 
-// Static-exported to GitHub Pages at https://omaxi.github.io/MyOpenChart/
+// Static-exported to GitHub Pages at https://omaxi.github.io/OmaxChart/
 const withNextra = nextra({
   theme: 'nextra-theme-docs',
   themeConfig: './theme.config.tsx',
@@ -13,7 +13,7 @@ export default withNextra({
   distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
   output: 'export',
   images: { unoptimized: true },
-  basePath: '/MyOpenChart',
+  basePath: '/OmaxChart',
   trailingSlash: true,
   reactStrictMode: true,
 });
