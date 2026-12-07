@@ -805,7 +805,7 @@ export function mountRail(ctx: WidgetContext, host: HTMLElement, opts: RailOptio
 
   // ── favourites ───────────────────────────────────────────────────────
   let favWrap: HTMLElement | null = null;
-  const favDock = h(doc, 'div', 'oac-rail-favs-dock', { role: 'toolbar', 'aria-label': widgetText(ctx, 'Favorite drawing tools') });
+  const favDock = h(doc, 'div', 'oac-rail-favs-dock', { role: 'toolbar', 'aria-label': widgetText(ctx, 'Drawing tools') });
   // The chart element sits beside the rail inside the positioned stage. Keep
   // favorites in that stage so they float over the chart, not in the rail.
   (opts.cursorTarget?.parentElement ?? host.parentElement)?.appendChild(favDock);

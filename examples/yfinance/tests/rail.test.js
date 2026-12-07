@@ -124,6 +124,28 @@ describe('sprite and glyphs', () => {
   });
 });
 
+describe('full drawing catalog', () => {
+  it('opens from the mouse button, shows tools across groups, pins to the left rail, and arms a pick', () => {
+    const d = setup();
+    const mouse = toolButtons(page)[0];
+    clickOn(mouse);
+    expect(flyoutOpen()).toBe(true);
+    expect(flyoutEl().classList.contains('fly--catalog')).toBe(true);
+    expect(flyoutEl().querySelector('[data-tool="trend-line"]')).not.toBeNull();
+    expect(flyoutEl().querySelector('[data-tool="fib-retracement"]')).not.toBeNull();
+
+    const star = flyoutEl().querySelector('[data-tool="ray"] .fly__star');
+    star.dispatchEvent(new FakeEvent('click', { detail: 1 }));
+    expect(favorites()).toContain('ray');
+    expect(page.rail.querySelector('.rail__fav').dataset.tools).toBe('ray');
+
+    const pick = flyoutEl().querySelector('[data-tool="fib-retracement"]');
+    pick.dispatchEvent(new FakeEvent('click', { detail: 1 }));
+    expect(flyoutOpen()).toBe(false);
+    expect(names(d.calls, 'setTool').pop()).toEqual(['setTool', 'fib-retracement']);
+  });
+});
+
 describe('arming tools', () => {
   it('a group button arms its last-used tool, aria-pressed follows, and the cursor button disarms', () => {
     const d = setup();
