@@ -1,6 +1,6 @@
 export default {
   index: {
-    title: 'Home',
+    title: 'OmaxChart',
     display: 'hidden',
     theme: {
       layout: 'raw',
@@ -8,26 +8,11 @@ export default {
       toc: false,
       breadcrumb: false,
       pagination: false,
-      footer: true,
+      footer: false,
     },
   },
-  docs: {
-    title: 'Documentation',
-    type: 'page',
-  },
-  examples: {
-    title: 'Examples',
-    type: 'page',
-    theme: { layout: 'full', toc: false },
-  },
-  benchmarks: {
-    title: 'Benchmarks',
-    type: 'page',
-  },
-  api: {
-    title: 'API Reference',
-    type: 'page',
-    href: '/MyOpenChart/api/index.html',
-    newWindow: true,
-  },
+  docs: { display: 'hidden' },
+  examples: { display: 'hidden' },
+  benchmarks: { display: 'hidden' },
+  api: { display: 'hidden' },
 };
