@@ -30,6 +30,7 @@ try {
   assert.equal(response.status(), 200, 'The real market endpoint must be reachable');
   const initialBars = parseCandles(await response.json());
   const chart = page.getByRole('region', { name: 'Live BTC/USD chart' });
+  await expect(chart.locator('.oac-bottombar')).toHaveCount(0);
   const status = chart.locator('.oac-market-status');
   await expect(status).toHaveAttribute('data-state', 'connected');
   const quote = price => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(price);
@@ -38,7 +39,7 @@ try {
   assert.ok(!/Sample data|\bDEMO\b/.test(await chart.innerText()));
   await expect(chart.locator('canvas').first()).toBeVisible();
 
-  for (const [interval, label, endpoint] of [['15m', '15m', '15m'], ['4h', '4h', '1hr'], ['1d', 'D', '1day'], ['1h', '1h', '1hr']]) {
+  for (const [interval, label, endpoint] of [['1m', '1m', '1m'], ['5m', '5m', '5m'], ['15m', '15m', '15m'], ['4h', '4h', '1hr'], ['1d', 'D', '1day'], ['1h', '1h', '1hr']]) {
     const next = page.waitForResponse(response => response.url().endsWith('/candles/btcusd/' + endpoint));
     await chart.locator('.oac-widget button').filter({ hasText: new RegExp('^' + label + '$') }).click();
     const result = await next;
