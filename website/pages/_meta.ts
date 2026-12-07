@@ -14,5 +14,4 @@ export default {
   docs: { display: 'hidden' },
   examples: { display: 'hidden' },
   benchmarks: { display: 'hidden' },
-  api: { display: 'hidden' },
 };
