@@ -40,6 +40,7 @@ export default function BtcUsdChart() {
         widget = module.createWidget(host.current, {
           symbol: 'BTCUSD', interval: '1h', intervals: BTC_USD_INTERVALS,
           theme: dark ? 'dark' : 'light', timezone: 'UTC', persist: false,
+          branding: false,
           statusline: false, bottombar: false,
         });
         widget.chart.addIndicator('supertrend', { period: 10, multiplier: 3 });
