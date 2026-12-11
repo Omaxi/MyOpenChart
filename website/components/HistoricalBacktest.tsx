@@ -94,12 +94,9 @@ export default function HistoricalBacktest() {
   }
 
   function advance() {
-    setCursor(current => {
-      if (!session) return current;
-      const next = Math.min(session.replayEnd, current + 1);
-      if (next >= session.replayEnd) setPlaying(false);
-      return next;
-    });
+    if (!session) return;
+    setPlaying(false);
+    setCursor(current => Math.min(session.replayEnd, current + 1));
   }
 
   useEffect(() => {
@@ -157,13 +154,14 @@ export default function HistoricalBacktest() {
     if (!playing || !session) return;
     const delay = Math.max(25, 1000 / speed);
     timer.current = setInterval(() => {
-      setCursor(current => {
-        if (!session || current >= session.replayEnd) { setPlaying(false); return current; }
-        return current + 1;
-      });
+      setCursor(current => Math.min(session.replayEnd, current + 1));
     }, delay);
     return stopTimer;
   }, [playing, speed, session]);
+
+  useEffect(() => {
+    if (session && cursor >= session.replayEnd) setPlaying(false);
+  }, [cursor, session]);
 
   useEffect(() => () => stopTimer(), []);
 
