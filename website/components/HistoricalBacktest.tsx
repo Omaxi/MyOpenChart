@@ -88,11 +88,6 @@ export default function HistoricalBacktest() {
     setChartError('');
   }
 
-  function stopTimer() {
-    if (timer.current) clearInterval(timer.current);
-    timer.current = null;
-  }
-
   function advance() {
     if (!session) return;
     setPlaying(false);
@@ -150,20 +145,27 @@ export default function HistoricalBacktest() {
   }, [selectedBars, session, chartReady]);
 
   useEffect(() => {
-    stopTimer();
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
     if (!playing || !session) return;
     const delay = Math.max(25, 1000 / speed);
     timer.current = setInterval(() => {
       setCursor(current => Math.min(session.replayEnd, current + 1));
     }, delay);
-    return stopTimer;
+    return () => {
+      if (timer.current) clearInterval(timer.current);
+      timer.current = null;
+    };
   }, [playing, speed, session]);
 
   useEffect(() => {
     if (session && cursor >= session.replayEnd) setPlaying(false);
   }, [cursor, session]);
 
-  useEffect(() => () => stopTimer(), []);
+  useEffect(() => () => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  }, []);
 
   return (
     <main className="oac-historical">
