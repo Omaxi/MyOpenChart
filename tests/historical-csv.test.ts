@@ -40,11 +40,13 @@ describe('historical CSV import', () => {
       'timestamp,open,high,low,close,volume',
       '2026-01-02T00:00:00Z,100,102,99,101,10',
       '2026-01-02T00:00:00Z,100,102,99,101,10',
-      '2026-01-02T00:02:00Z,101,103,100,102,11',
+      '2026-01-02T00:01:00Z,101,103,100,102,11',
+      '2026-01-02T00:03:00Z,102,104,101,103,12',
       'bad-time,101,103,100,102,11',
-      '2026-01-02T00:01:00Z,102,101,99,100,11',
+      '2026-01-02T00:02:30Z,103,105,102,104,13',
+      '2026-01-02T00:04:00Z,104,106,103,105,14',
     ].join('\n'));
-    expect(result.bars).toHaveLength(3);
+    expect(result.bars).toHaveLength(5);
     expect(result.duplicateRows).toHaveLength(1);
     expect(result.rejected).toHaveLength(1);
     expect(result.outOfOrder).toBe(1);
