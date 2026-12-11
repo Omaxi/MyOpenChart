@@ -65,7 +65,9 @@ describe('historical CSV import', () => {
     const result = parseHistoricalCsv([
       'Date;Time;Open;High;Low;Close;Volume',
       '2026-01-02;02:00:00;100,5;102,0;99,5;101,0;10',
-      '2026-01-02;02:01:30;101,0;103,0;100,0;102,0;11',
+      '2026-01-02;02:01:00;101,0;103,0;100,0;102,0;11',
+      '2026-01-02;02:02:30;102,0;104,0;101,0;103,0;12',
+      '2026-01-02;02:03:30;103,0;105,0;102,0;104,0;13',
     ].join('\\n'));
     expect(result.bars[0].open).toBe(100.5);
     expect(result.mismatchedIntervals).toHaveLength(1);
