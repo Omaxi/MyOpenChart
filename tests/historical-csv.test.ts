@@ -52,6 +52,25 @@ describe('historical CSV import', () => {
     expect(result.rejected[0].reason).toContain('OHLC');
   });
 
+  it('accepts headerless OHLC-only rows and dotted date/time values', () => {
+    const result = parseHistoricalCsv([
+      '2026.01.02 02:00:00 100.5 102.0 99.5 101.0',
+      '2026.01.02 02:01:00 101.0 103.0 100.0 102.0',
+    ].join('\\n'));
+    expect(result.bars).toHaveLength(2);
+    expect(result.bars[0].volume).toBeUndefined();
+  });
+
+  it('parses semicolon-delimited decimal-comma values and detects interval mismatches', () => {
+    const result = parseHistoricalCsv([
+      'Date;Time;Open;High;Low;Close;Volume',
+      '2026-01-02;02:00:00;100,5;102,0;99,5;101,0;10',
+      '2026-01-02;02:01:30;101,0;103,0;100,0;102,0;11',
+    ].join('\\n'));
+    expect(result.bars[0].open).toBe(100.5);
+    expect(result.mismatchedIntervals).toHaveLength(1);
+  });
+
   it('formats detected intervals', () => {
     expect(formatInterval(60)).toBe('1m');
     expect(formatInterval(3600)).toBe('1h');
