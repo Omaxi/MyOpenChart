@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { formatInterval, parseHistoricalCsv } from '../lib/historical/csv.mjs';
 
 type Bar = { time: number; open: number; high: number; low: number; close: number; volume?: number };
 type Parsed = ReturnType<typeof parseHistoricalCsv>;
 type ChartWidget = {
-  series: { setData: (bars: Bar[]) => void };
+  series: { setData: (bars: Bar[]) => void; update: (bar: Bar) => void };
   chart: { addIndicator: (name: string, options?: Record<string, unknown>) => { paneIndex: number }; setPaneWeight: (pane: number, weight: number) => void; resetScale: () => void };
   root: HTMLElement;
   destroy: () => void;
@@ -43,7 +43,6 @@ export default function HistoricalBacktest() {
 
   const minDate = parsed?.firstTime == null ? '' : dateAtOffset(parsed.firstTime);
   const maxDate = parsed?.lastTime == null ? '' : dateAtOffset(parsed.lastTime);
-  const selectedBars = useMemo(() => session ? session.bars.slice(0, cursor + 1) : [], [session, cursor]);
   const currentBar = session?.bars[cursor];
   const progress = session && session.replayEnd >= session.replayStart
     ? (session.replayEnd === session.replayStart ? (cursor >= session.replayEnd ? 100 : 0) : Math.max(0, Math.min(100, ((cursor - session.replayStart + 1) / (session.replayEnd - session.replayStart + 1)) * 100))) : 0;
@@ -141,8 +140,10 @@ export default function HistoricalBacktest() {
   }, [session, symbol]);
 
   useEffect(() => {
-    if (session && widget.current && chartReady) widget.current.series.setData(selectedBars);
-  }, [selectedBars, session, chartReady]);
+    if (session && widget.current && chartReady && cursor >= session.replayStart) {
+      widget.current.series.update(session.bars[cursor]);
+    }
+  }, [cursor, session, chartReady]);
 
   useEffect(() => {
     if (timer.current) clearInterval(timer.current);
