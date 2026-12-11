@@ -41,6 +41,11 @@ export default function BtcUsdChart() {
           symbol: 'BTCUSD', interval: '1h', intervals: BTC_USD_INTERVALS,
           theme: dark ? 'dark' : 'light', timezone: 'UTC', persist: false,
           branding: false,
+          rail: { tools: [
+            'trend-line', 'horizontal-line', 'horizontal-ray', 'vertical-line',
+            'long-position', 'short-position', 'rectangle', 'path', 'text',
+            'fixed-range-volume-profile',
+          ] },
           statusline: false, bottombar: false,
         });
         widget.chart.addIndicator('supertrend', { period: 10, multiplier: 3 });
