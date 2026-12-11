@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { parseHistoricalCsv, formatInterval } from '../website/lib/historical/csv.mjs';
+
+describe('historical CSV import', () => {
+  it('reads headered CSV with Date and Time columns and preserves UTC+3 wall time', () => {
+    const result = parseHistoricalCsv([
+      'Date,Time,Open,High,Low,Close,Volume',
+      '2026-01-02,02:00:00,4323.698,4332.848,4323.698,4328.198,236',
+      '2026-01-02,02:01:00,4328.198,4335.000,4325.000,4330.000,180',
+    ].join('\n'));
+    expect(result.bars).toHaveLength(2);
+    expect(result.bars[0].time).toBe(Date.UTC(2026, 0, 1, 23, 0, 0) / 1000);
+    expect(result.intervalSeconds).toBe(60);
+    expect(result.hasHeader).toBe(true);
+  });
+
+  it('reads MT-style headerless date-time rows separated by spaces', () => {
+    const result = parseHistoricalCsv([
+      '20260102 2:00:00 4323.698 4332.848 4323.698 4328.198 236',
+      '20260102 2:01:00 4328.198 4335.000 4325.000 4330.000 180',
+    ].join('\n'));
+    expect(result.bars).toHaveLength(2);
+    expect(result.bars[0].open).toBe(4323.698);
+    expect(result.hasHeader).toBe(false);
+    expect(result.intervalSeconds).toBe(60);
+  });
+
+  it('reports exact duplicates, malformed rows, ordering and candle gaps', () => {
+    const result = parseHistoricalCsv([
+      'timestamp,open,high,low,close,volume',
+      '2026-01-02T00:00:00Z,100,102,99,101,10',
+      '2026-01-02T00:00:00Z,100,102,99,101,10',
+      '2026-01-02T00:02:00Z,101,103,100,102,11',
+      'bad-time,101,103,100,102,11',
+      '2026-01-02T00:01:00Z,102,101,99,100,11',
+    ].join('\n'));
+    expect(result.bars).toHaveLength(3);
+    expect(result.duplicateRows).toHaveLength(1);
+    expect(result.rejected).toHaveLength(1);
+    expect(result.outOfOrder).toBe(1);
+    expect(result.gaps).toHaveLength(1);
+    expect(result.gaps[0].missing).toBe(1);
+  });
+
+  it('rejects invalid OHLC relationships', () => {
+    const result = parseHistoricalCsv([
+      'datetime,open,high,low,close',
+      '2026-01-02T00:00:00Z,100,99,98,101',
+      '2026-01-02T00:01:00Z,100,102,98,101',
+    ].join('\n'));
+    expect(result.bars).toHaveLength(1);
+    expect(result.rejected[0].reason).toContain('OHLC');
+  });
+
+  it('formats detected intervals', () => {
+    expect(formatInterval(60)).toBe('1m');
+    expect(formatInterval(3600)).toBe('1h');
+    expect(formatInterval(86400)).toBe('1D');
+  });
+});
