@@ -52,7 +52,7 @@ export default function HistoricalBacktest() {
     if (!file) return;
     setReading(true); setParseError(''); setParsed(null); setSession(null); setPlaying(false);
     setFileName(file.name);
-    const inferredSymbol = file.name.replace(/\.[^.]+$/, '').replace(/[_-]?(1m|5m|15m|30m|1h|4h|1d).*$/i, '').replace(/[_-]/g, ' ').trim();
+    const inferredSymbol = file.name.replace(/\.[^.]+$/, '').replace(/[_-]?(1m|5m|15m|30m|1h|4h|1d).*$/i, '').replace(/[_-]?(?:19|20)\d{2}.*$/i, '').replace(/[_-]/g, ' ').trim();
     setSymbol(inferredSymbol.toUpperCase() || 'HISTORICAL');
     try {
       const result = parseHistoricalCsv(await file.text(), { utcOffsetMinutes: OFFSET_MINUTES });
