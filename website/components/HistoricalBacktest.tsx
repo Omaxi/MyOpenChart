@@ -126,8 +126,8 @@ export default function HistoricalBacktest() {
         if (symbolInput) { symbolInput.readOnly = true; symbolInput.value = symbol || 'HISTORICAL'; }
         widget.current = instance;
         instance.series.setData(session.bars.slice(0, session.replayStart));
-        if (session.replayStart > 0) instance.chart.timeScale.fitContent(session.replayStart);
         instance.chart.resetScale();
+        if (session.replayStart > 0) instance.chart.timeScale.fitContent(session.replayStart);
         setChartReady(true);
       } catch (error) {
         if (!cancelled) setChartError(error instanceof Error ? error.message : 'The chart could not be created.');
