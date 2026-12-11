@@ -1,18 +1,20 @@
 const HEADER_ALIASES = {
-  datetime: ['datetime', 'timestamp', 'date time', 'time stamp', 'date_time'],
+  datetime: ['datetime', 'timestamp', 'date time', 'date/time', 'time stamp', 'date_time', 'gmt time', 'time utc'],
   date: ['date', 'day'],
   time: ['time', 'hour'],
-  open: ['open', 'o'],
-  high: ['high', 'h'],
-  low: ['low', 'l'],
-  close: ['close', 'c', 'last'],
-  volume: ['volume', 'vol', 'tick volume', 'tick_volume', 'real volume'],
+  open: ['open', 'open price', 'o'],
+  high: ['high', 'high price', 'h'],
+  low: ['low', 'low price', 'l'],
+  close: ['close', 'close price', 'c', 'last'],
+  volume: ['volume', 'vol', 'tickvol', 'tick volume', 'tick_volume', 'real volume'],
 };
 
 const clean = value => String(value ?? '').replace(/^\uFEFF/, '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-const number = value => {
+const number = (value, decimalComma = false) => {
   if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
-  const text = String(value ?? '').trim().replace(/[\s,](?=\d{3}(?:\D|$))/g, '');
+  let text = String(value ?? '').trim();
+  if (decimalComma && text.includes(',') && !text.includes('.')) text = text.replace(',', '.');
+  else text = text.replace(/[\s,](?=\d{3}(?:\D|$))/g, '');
   if (!text) return NaN;
   const parsed = Number(text);
   return Number.isFinite(parsed) ? parsed : NaN;
@@ -106,15 +108,15 @@ export function parseHistoricalCsv(text, options = {}) {
       const get = key => parsed.columns[key] >= 0 ? cells[parsed.columns[key]] : undefined;
       time = parseDateTime(get('datetime') ?? get('date'), get('datetime') === undefined ? get('time') : undefined, utcOffsetMinutes);
       if (parsed.columns.datetime < 0) time = parseDateTime(get('date'), get('time'), utcOffsetMinutes);
-      open = number(get('open')); high = number(get('high')); low = number(get('low')); close = number(get('close'));
-      volume = parsed.columns.volume >= 0 && get('volume') !== '' ? number(get('volume')) : undefined;
+      open = number(get('open'), parsed.delimiter === ';'); high = number(get('high'), parsed.delimiter === ';'); low = number(get('low'), parsed.delimiter === ';'); close = number(get('close'), parsed.delimiter === ';');
+      volume = parsed.columns.volume >= 0 && get('volume') !== '' ? number(get('volume'), parsed.delimiter === ';') : undefined;
     } else {
-      const hasSeparateTime = /^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(cells[0]) && /^\d{1,2}:\d{2}/.test(cells[1] ?? '');
+      const hasSeparateTime = /^(?:\d{8}|\d{4}[-./]\d{2}[-./]\d{2})$/.test(cells[0]) && /^\d{1,2}:\d{2}/.test(cells[1] ?? '');
       const offset = hasSeparateTime ? 2 : 1;
       if (cells.length < offset + 4) { rejected.push({ line: row.line, reason: 'Expected date/time and four OHLC values.' }); continue; }
       time = hasSeparateTime ? parseDateTime(cells[0], cells[1], utcOffsetMinutes) : parseDateTime(cells[0], undefined, utcOffsetMinutes);
-      open = number(cells[offset]); high = number(cells[offset + 1]); low = number(cells[offset + 2]); close = number(cells[offset + 3]);
-      volume = cells[offset + 4] !== undefined ? number(cells[offset + 4]) : undefined;
+      open = number(cells[offset], parsed.delimiter === ';'); high = number(cells[offset + 1], parsed.delimiter === ';'); low = number(cells[offset + 2], parsed.delimiter === ';'); close = number(cells[offset + 3], parsed.delimiter === ';');
+      volume = cells[offset + 4] !== undefined ? number(cells[offset + 4], parsed.delimiter === ';') : undefined;
     }
     if (!Number.isFinite(time) || ![open, high, low, close].every(Number.isFinite)) {
       rejected.push({ line: row.line, reason: 'Invalid date/time or non-numeric OHLC value.' }); continue;
@@ -147,9 +149,11 @@ export function parseHistoricalCsv(text, options = {}) {
   const sortedDiffs = [...diffs].sort((a, b) => a - b);
   const intervalSeconds = sortedDiffs.length ? sortedDiffs[Math.floor(sortedDiffs.length / 2)] : null;
   const gaps = [];
+  const mismatchedIntervals = [];
   if (intervalSeconds) {
     for (let i = 1; i < valid.length; i++) {
       const diff = valid[i].time - valid[i - 1].time;
+      if (diff < intervalSeconds || diff % intervalSeconds !== 0) mismatchedIntervals.push({ from: valid[i - 1].time, to: valid[i].time, seconds: diff });
       const missing = Math.max(0, Math.round(diff / intervalSeconds) - 1);
       if (missing > 0) gaps.push({ from: valid[i - 1].time, to: valid[i].time, missing, extended: diff > intervalSeconds * 3 });
     }
@@ -157,7 +161,7 @@ export function parseHistoricalCsv(text, options = {}) {
   return {
     bars: valid, hasHeader: parsed.hasHeader, delimiter: parsed.delimiter,
     header: parsed.header, rejected, duplicateRows, outOfOrder,
-    intervalSeconds, gaps,
+    intervalSeconds, gaps, mismatchedIntervals,
     firstTime: valid[0]?.time ?? null, lastTime: valid.at(-1)?.time ?? null,
     rowCount: parsed.rows.length, acceptedCount: valid.length,
   };
