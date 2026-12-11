@@ -46,7 +46,7 @@ export default function HistoricalBacktest() {
   const selectedBars = useMemo(() => session ? session.bars.slice(0, cursor + 1) : [], [session, cursor]);
   const currentBar = session?.bars[cursor];
   const progress = session && session.replayEnd >= session.replayStart
-    ? (session.replayEnd === session.replayStart ? 100 : Math.max(0, Math.min(100, ((cursor - session.replayStart) / (session.replayEnd - session.replayStart)) * 100))) : 0;
+    ? (session.replayEnd === session.replayStart ? (cursor >= session.replayEnd ? 100 : 0) : Math.max(0, Math.min(100, ((cursor - session.replayStart + 1) / (session.replayEnd - session.replayStart + 1)) * 100))) : 0;
 
   async function importFile(file?: File) {
     if (!file) return;
@@ -83,7 +83,7 @@ export default function HistoricalBacktest() {
     const replayStart = firstSelected - visibleStart;
     const replayEnd = lastSelected - visibleStart;
     setSession({ bars, replayStart, replayEnd, contextCount: replayStart, interval: intervalForChart(parsed.intervalSeconds ?? 60) });
-    setCursor(replayStart);
+    setCursor(replayStart - 1);
     setPlaying(false);
     setChartError('');
   }
@@ -126,7 +126,7 @@ export default function HistoricalBacktest() {
         const symbolInput = instance.root.querySelector('input[aria-label="Symbol"]') as HTMLInputElement | null;
         if (symbolInput) { symbolInput.readOnly = true; symbolInput.value = symbol || 'HISTORICAL'; }
         widget.current = instance;
-        instance.series.setData(session.bars.slice(0, session.replayStart + 1));
+        instance.series.setData(session.bars.slice(0, session.replayStart));
         instance.chart.resetScale();
         setChartReady(true);
       } catch (error) {
