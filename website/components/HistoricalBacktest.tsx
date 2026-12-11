@@ -194,7 +194,7 @@ export default function HistoricalBacktest() {
               <section className="oac-historical__panel">
                 <div className="oac-historical__panel-head">
                   <div><h2>Data integrity report</h2><p>{fileName} · timestamps interpreted as UTC+3 (Africa/Djibouti)</p></div>
-                  <span className="oac-historical__status">{parsed.rejected.length || parsed.gaps.length || parsed.duplicateRows.length ? 'Review warnings' : 'Validation passed'}</span>
+                  <span className="oac-historical__status">{parsed.rejected.length || parsed.gaps.length || parsed.duplicateRows.length || parsed.mismatchedIntervals.length ? 'Review warnings' : 'Validation passed'}</span>
                 </div>
                 <div className="oac-historical__metrics">
                   <Metric label="Valid candles" value={parsed.acceptedCount.toLocaleString()} />
@@ -203,10 +203,12 @@ export default function HistoricalBacktest() {
                   <Metric label="Rejected rows" value={parsed.rejected.length.toString()} />
                   <Metric label="Gaps found" value={parsed.gaps.length.toString()} />
                   <Metric label="Out of order" value={parsed.outOfOrder.toString()} />
+                  <Metric label="Interval mismatches" value={parsed.mismatchedIntervals.length.toString()} />
                 </div>
                 <div className="oac-historical__report">
                   <div><b>Detected format</b><span>{parsed.hasHeader ? 'Column headers detected' : 'Headerless OHLC rows'} · {parsed.delimiter === ' ' ? 'Whitespace' : parsed.delimiter === '\t' ? 'Tab' : parsed.delimiter === ';' ? 'Semicolon' : 'Comma'} separated</span></div>
                   <div><b>Available history</b><span>{prettyDate(parsed.firstTime!)} — {prettyDate(parsed.lastTime!)}</span></div>
+                  {parsed.mismatchedIntervals.length > 0 && <div><b>Interval mismatch</b><span>{parsed.mismatchedIntervals.length} timestamp gap(s) do not align with the detected {formatInterval(parsed.intervalSeconds)} interval.</span></div>}
                   {parsed.gaps.length > 0 && <div><b>Missing intervals</b><span>{parsed.gaps.reduce((sum, gap) => sum + gap.missing, 0).toLocaleString()} estimated missing candles across {parsed.gaps.length} gaps. Long gaps may represent weekends or market closures.</span></div>}
                   {parsed.rejected.length > 0 && <div><b>Rejected rows</b><span>{parsed.rejected.slice(0, 3).map(row => 'Line ' + row.line + ': ' + row.reason).join(' · ')}{parsed.rejected.length > 3 ? ' · and ' + (parsed.rejected.length - 3) + ' more' : ''}</span></div>}
                   {parsed.duplicateRows.length > 0 && <div><b>Duplicate timestamps</b><span>{parsed.duplicateRows.length} exact duplicate row(s) ignored.</span></div>}
