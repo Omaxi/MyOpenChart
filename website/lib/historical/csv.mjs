@@ -146,8 +146,9 @@ export function parseHistoricalCsv(text, options = {}) {
     const diff = valid[i].time - valid[i - 1].time;
     if (diff > 0) diffs.push(diff);
   }
-  const sortedDiffs = [...diffs].sort((a, b) => a - b);
-  const intervalSeconds = sortedDiffs.length ? sortedDiffs[Math.floor(sortedDiffs.length / 2)] : null;
+  const frequencies = new Map();
+  for (const diff of diffs) frequencies.set(diff, (frequencies.get(diff) ?? 0) + 1);
+  const intervalSeconds = [...frequencies.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null;
   const gaps = [];
   const mismatchedIntervals = [];
   if (intervalSeconds) {
