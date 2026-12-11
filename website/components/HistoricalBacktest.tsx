@@ -5,7 +5,7 @@ type Bar = { time: number; open: number; high: number; low: number; close: numbe
 type Parsed = ReturnType<typeof parseHistoricalCsv>;
 type ChartWidget = {
   series: { setData: (bars: Bar[]) => void; update: (bar: Bar) => void };
-  chart: { addIndicator: (name: string, options?: Record<string, unknown>) => { paneIndex: number }; setPaneWeight: (pane: number, weight: number) => void; resetScale: () => void };
+  chart: { addIndicator: (name: string, options?: Record<string, unknown>) => { paneIndex: number }; setPaneWeight: (pane: number, weight: number) => void; resetScale: () => void; timeScale: { fitContent: (barCount?: number) => void } };
   root: HTMLElement;
   destroy: () => void;
 };
@@ -126,6 +126,7 @@ export default function HistoricalBacktest() {
         if (symbolInput) { symbolInput.readOnly = true; symbolInput.value = symbol || 'HISTORICAL'; }
         widget.current = instance;
         instance.series.setData(session.bars.slice(0, session.replayStart));
+        if (session.replayStart > 0) instance.chart.timeScale.fitContent(session.replayStart);
         instance.chart.resetScale();
         setChartReady(true);
       } catch (error) {
