@@ -42,6 +42,7 @@ function splitLine(line, delimiter) {
 
 function parseDateTime(rawDate, rawTime, utcOffsetMinutes) {
   const raw = String(rawDate ?? '').trim();
+  if (/^\d{10,13}$/.test(raw) && !rawTime) return Math.floor(Number(raw) / (raw.length === 13 ? 1000 : 1));
   const timePart = String(rawTime ?? '').trim();
   const combined = timePart ? raw + ' ' + timePart : raw;
   const iso = combined.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?)?(Z|[+-]\d{2}:?\d{2})?$/i);
@@ -109,7 +110,7 @@ export function parseHistoricalCsv(text, options = {}) {
       volume = parsed.columns.volume >= 0 && get('volume') !== '' ? number(get('volume')) : undefined;
     } else {
       if (cells.length < 6) { rejected.push({ line: row.line, reason: 'Expected date/time and four OHLC values.' }); continue; }
-      const hasSeparateTime = /^\d{8}$/.test(cells[0]) && /^\d{1,2}:\d{2}/.test(cells[1] ?? '');
+      const hasSeparateTime = /^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(cells[0]) && /^\d{1,2}:\d{2}/.test(cells[1] ?? '');
       const offset = hasSeparateTime ? 2 : 1;
       time = hasSeparateTime ? parseDateTime(cells[0], cells[1], utcOffsetMinutes) : parseDateTime(cells[0], undefined, utcOffsetMinutes);
       open = number(cells[offset]); high = number(cells[offset + 1]); low = number(cells[offset + 2]); close = number(cells[offset + 3]);
