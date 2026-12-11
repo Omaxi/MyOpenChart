@@ -81,12 +81,13 @@ function parseRows(text) {
   const aliases = Object.entries(HEADER_ALIASES);
   const findColumn = key => first.findIndex(cell => aliases.find(([name, values]) => name === key && values.includes(cell)));
   const hasHeader = ['open', 'high', 'low', 'close'].every(key => findColumn(key) >= 0)
-    && (findColumn('datetime') >= 0 || findColumn('date') >= 0);
+    && (findColumn('datetime') >= 0 || findColumn('date') >= 0 || findColumn('time') >= 0);
   const header = hasHeader ? rows.shift().cells.map(clean) : null;
   const columns = {};
   if (header) {
     for (const [key, names] of aliases) columns[key] = header.findIndex(cell => names.includes(cell));
-    if (columns.datetime < 0 && columns.date < 0) throw new Error('Date or DateTime column is missing.');
+    if (columns.datetime < 0 && columns.date < 0 && columns.time < 0) throw new Error('Date, Time or DateTime column is missing.');
+    if (columns.datetime < 0 && columns.date < 0 && columns.time >= 0) { columns.datetime = columns.time; columns.time = -1; }
     for (const key of ['open', 'high', 'low', 'close']) if (columns[key] < 0) throw new Error('Required OHLC column is missing: ' + key.toUpperCase() + '.');
   }
   return { rows, delimiter, header, columns, hasHeader };
