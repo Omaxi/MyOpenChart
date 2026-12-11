@@ -109,9 +109,9 @@ export function parseHistoricalCsv(text, options = {}) {
       open = number(get('open')); high = number(get('high')); low = number(get('low')); close = number(get('close'));
       volume = parsed.columns.volume >= 0 && get('volume') !== '' ? number(get('volume')) : undefined;
     } else {
-      if (cells.length < 6) { rejected.push({ line: row.line, reason: 'Expected date/time and four OHLC values.' }); continue; }
       const hasSeparateTime = /^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(cells[0]) && /^\d{1,2}:\d{2}/.test(cells[1] ?? '');
       const offset = hasSeparateTime ? 2 : 1;
+      if (cells.length < offset + 4) { rejected.push({ line: row.line, reason: 'Expected date/time and four OHLC values.' }); continue; }
       time = hasSeparateTime ? parseDateTime(cells[0], cells[1], utcOffsetMinutes) : parseDateTime(cells[0], undefined, utcOffsetMinutes);
       open = number(cells[offset]); high = number(cells[offset + 1]); low = number(cells[offset + 2]); close = number(cells[offset + 3]);
       volume = cells[offset + 4] !== undefined ? number(cells[offset + 4]) : undefined;
