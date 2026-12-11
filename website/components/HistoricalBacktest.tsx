@@ -58,7 +58,7 @@ export default function HistoricalBacktest() {
       const result = parseHistoricalCsv(await file.text(), { utcOffsetMinutes: OFFSET_MINUTES });
       if (result.bars.length < 2) throw new Error('At least two valid candles are required. Check the file format and rejected rows.');
       setParsed(result);
-      setFromDate(dateAtOffset(result.firstTime!));
+      setFromDate(dateAtOffset(Math.min(result.lastTime!, result.firstTime! + 86400)));
       setToDate(dateAtOffset(result.lastTime!));
     } catch (error) {
       setParseError(error instanceof Error ? error.message : 'The CSV file could not be read.');
@@ -77,9 +77,8 @@ export default function HistoricalBacktest() {
       setParseError('There are no candles inside the selected date range. Choose dates that overlap the imported data.');
       return;
     }
-    const contextStart = from - 86400;
-    const firstVisible = parsed.bars.findIndex(bar => bar.time >= contextStart);
-    const visibleStart = firstVisible < 0 ? firstSelected : firstVisible;
+    const contextBars = Math.max(1, Math.round(86400 / (parsed.intervalSeconds ?? 86400)));
+    const visibleStart = Math.max(0, firstSelected - contextBars);
     const bars = parsed.bars.slice(visibleStart, lastSelected + 1);
     const replayStart = firstSelected - visibleStart;
     const replayEnd = lastSelected - visibleStart;
@@ -216,14 +215,14 @@ export default function HistoricalBacktest() {
                 </div>
               </section>
               <section className="oac-historical__panel">
-                <div className="oac-historical__panel-head"><div><h2>Choose your backtest range</h2><p>Select the period you want to replay. One complete day before it is loaded for chart context only.</p></div></div>
+                <div className="oac-historical__panel-head"><div><h2>Choose your backtest range</h2><p>Select the period you want to replay. Up to 24 hours of earlier candles are loaded for chart context only.</p></div></div>
                 <div className="oac-historical__range">
                   <label>Start date<input type="date" min={minDate} max={maxDate} value={fromDate} onChange={event => setFromDate(event.target.value)} /></label>
                   <label>End date<input type="date" min={fromDate || minDate} max={maxDate} value={toDate} onChange={event => setToDate(event.target.value)} /></label>
                   <label>Chart symbol<input type="text" value={symbol} onChange={event => setSymbol(event.target.value.toUpperCase())} maxLength={24} /></label>
                 </div>
                 <div className="oac-historical__range-foot">
-                  <span>Context day: {fromDate ? new Date(startOfDate(fromDate) * 1000 - 86400000).toLocaleDateString('en-GB', { timeZone: 'Africa/Djibouti', day: '2-digit', month: 'short', year: 'numeric' }) : '—'} · Display timezone: UTC+3</span>
+                  <span>Context: up to one full day of earlier candles · Display timezone: UTC+3</span>
                   <button type="button" className="oac-historical__primary" onClick={confirmRange} disabled={!fromDate || !toDate || fromDate > toDate}>Confirm range and open chart →</button>
                 </div>
               </section>
@@ -249,7 +248,7 @@ export default function HistoricalBacktest() {
               <label className="oac-historical__speed">Speed<select value={speed} onChange={event => setSpeed(Number(event.target.value))}><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
             </div>
             <div className="oac-historical__progress"><div><span>Replay progress</span><b>{Math.max(0, cursor - session.replayStart + 1).toLocaleString()} / {(session.replayEnd - session.replayStart + 1).toLocaleString()} candles</b></div><div className="oac-historical__track"><i style={{ width: progress + '%' }} /></div></div>
-            <div className="oac-historical__transport-foot"><span>Context: {session.contextCount.toLocaleString()} candles from the previous day</span><span>{cursor >= session.replayEnd ? 'End of selected range' : 'Forward-only replay · no previous-bar control'}</span></div>
+            <div className="oac-historical__transport-foot"><span>Context: {session.contextCount.toLocaleString()} earlier candles (up to 24h)</span><span>{cursor >= session.replayEnd ? 'End of selected range' : 'Forward-only replay · no previous-bar control'}</span></div>
           </div>
         </section>
       )}
