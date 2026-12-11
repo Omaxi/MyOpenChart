@@ -533,7 +533,8 @@ export type WidgetBuiltinMessage =
   | "{group}: chevron for the rest. Double-click keeps it armed"
   | "{name} stays armed until Escape"
   | "{count} chart shortcut struck through: the same chord arms a drawing tool here and takes precedence."
-  | "{count} chart shortcuts struck through: the same chord arms a drawing tool here and takes precedence.";
+  | "{count} chart shortcuts struck through: the same chord arms a drawing tool here and takes precedence."
+  | "Favorite drawing tools";
 
 /**
  * Every key a translator is asked for. Widget text is keyed three ways, and
