@@ -184,7 +184,7 @@ export default function HistoricalBacktest() {
         <section className="oac-historical__setup">
           <label className="oac-historical__drop">
             <input type="file" accept=".csv,.txt,text/csv,text/plain" disabled={reading} onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void importFile(file); }} />
-            <span className="oac-historical__upload-icon">↑</span>
+            <span className="oac-historical__upload-icon">CSV</span>
             <strong>{reading ? 'Reading and checking your file…' : parsed ? 'Choose a different CSV file' : 'Import historical CSV'}</strong>
             <span>CSV or TXT · OHLC candles · Headered or headerless files</span>
             <span className="oac-historical__drop-button">{reading ? 'Please wait' : 'Browse files'}</span>
@@ -208,7 +208,7 @@ export default function HistoricalBacktest() {
                 </div>
                 <div className="oac-historical__report">
                   <div><b>Detected format</b><span>{parsed.hasHeader ? 'Column headers detected' : 'Headerless OHLC rows'} · {parsed.delimiter === ' ' ? 'Whitespace' : parsed.delimiter === '\t' ? 'Tab' : parsed.delimiter === ';' ? 'Semicolon' : 'Comma'} separated</span></div>
-                  <div><b>Available history</b><span>{prettyDate(parsed.firstTime!)} — {prettyDate(parsed.lastTime!)}</span></div>
+                  <div><b>Available history</b><span>{prettyDate(parsed.firstTime!)} to {prettyDate(parsed.lastTime!)}</span></div>
                   {parsed.mismatchedIntervals.length > 0 && <div><b>Interval mismatch</b><span>{parsed.mismatchedIntervals.length} timestamp gap(s) do not align with the detected {formatInterval(parsed.intervalSeconds)} interval.</span></div>}
                   {parsed.gaps.length > 0 && <div><b>Missing intervals</b><span>{parsed.gaps.reduce((sum, gap) => sum + gap.missing, 0).toLocaleString()} estimated missing candles across {parsed.gaps.length} gaps. Long gaps may represent weekends or market closures.</span></div>}
                   {parsed.rejected.length > 0 && <div><b>Rejected rows</b><span>{parsed.rejected.slice(0, 3).map(row => 'Line ' + row.line + ': ' + row.reason).join(' · ')}{parsed.rejected.length > 3 ? ' · and ' + (parsed.rejected.length - 3) + ' more' : ''}</span></div>}
@@ -225,7 +225,7 @@ export default function HistoricalBacktest() {
                 </div>
                 <div className="oac-historical__range-foot">
                   <span>Context: up to one full day of earlier candles · Display timezone: UTC+3</span>
-                  <button type="button" className="oac-historical__primary" onClick={confirmRange} disabled={!fromDate || !toDate || fromDate > toDate}>Confirm range and open chart →</button>
+                  <button type="button" className="oac-historical__primary" onClick={confirmRange} disabled={!fromDate || !toDate || fromDate > toDate}>Confirm range and open chart</button>
                 </div>
               </section>
             </>
@@ -237,7 +237,7 @@ export default function HistoricalBacktest() {
         <section className="oac-historical__workspace">
           <div className="oac-historical__chart-head">
             <div><strong>{symbol || 'HISTORICAL'}</strong><span>{session.interval} · UTC+3 · Historical data</span></div>
-            <div className="oac-historical__chart-date">{currentBar ? prettyDate(currentBar.time) : '—'}</div>
+            <div className="oac-historical__chart-date">{currentBar ? prettyDate(currentBar.time) : 'Not started'}</div>
           </div>
           <div className="oac-historical__chart" ref={host}>
             {!chartReady && !chartError && <div className="oac-historical__chart-message">Preparing chart…</div>}
@@ -246,8 +246,8 @@ export default function HistoricalBacktest() {
           </div>
           <div className="oac-historical__transport">
             <div className="oac-historical__transport-main">
-              <button type="button" className="oac-historical__play" onClick={() => { if (cursor >= session.replayEnd) return; setPlaying(value => !value); }} disabled={!chartReady || cursor >= session.replayEnd} aria-label={playing ? 'Pause replay' : 'Play replay'}>{playing ? 'Ⅱ' : '▶'} <span>{playing ? 'Pause' : 'Play'}</span></button>
-              <button type="button" className="oac-historical__next" onClick={() => { setPlaying(false); advance(); }} disabled={!chartReady || cursor >= session.replayEnd}>Next candle →</button>
+              <button type="button" className="oac-historical__play" onClick={() => { if (cursor >= session.replayEnd) return; setPlaying(value => !value); }} disabled={!chartReady || cursor >= session.replayEnd} aria-label={playing ? 'Pause replay' : 'Play replay'}><span>{playing ? 'Pause' : 'Play'}</span></button>
+              <button type="button" className="oac-historical__next" onClick={() => { setPlaying(false); advance(); }} disabled={!chartReady || cursor >= session.replayEnd}>Next candle</button>
               <label className="oac-historical__speed">Speed<select value={speed} onChange={event => setSpeed(Number(event.target.value))}><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
             </div>
             <div className="oac-historical__progress"><div><span>Replay progress</span><b>{Math.max(0, cursor - session.replayStart + 1).toLocaleString()} / {(session.replayEnd - session.replayStart + 1).toLocaleString()} candles</b></div><div className="oac-historical__track"><i style={{ width: progress + '%' }} /></div></div>
