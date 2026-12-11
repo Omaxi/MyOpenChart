@@ -14,6 +14,16 @@ describe('historical CSV import', () => {
     expect(result.hasHeader).toBe(true);
   });
 
+  it('accepts a single timestamp column without a separate date column', () => {
+    const result = parseHistoricalCsv([
+      'time,open,high,low,close',
+      '1767312000,100,102,99,101',
+      '1767312060,101,103,100,102',
+    ].join('\\n'));
+    expect(result.bars).toHaveLength(2);
+    expect(result.intervalSeconds).toBe(60);
+  });
+
   it('reads MT-style headerless date-time rows separated by spaces', () => {
     const result = parseHistoricalCsv([
       '20260102 2:00:00 4323.698 4332.848 4323.698 4328.198 236',
