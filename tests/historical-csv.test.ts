@@ -19,7 +19,7 @@ describe('historical CSV import', () => {
       'time,open,high,low,close',
       '1767312000,100,102,99,101',
       '1767312060,101,103,100,102',
-    ].join('\\n'));
+    ].join('\n'));
     expect(result.bars).toHaveLength(2);
     expect(result.intervalSeconds).toBe(60);
   });
@@ -68,7 +68,7 @@ describe('historical CSV import', () => {
     const result = parseHistoricalCsv([
       '2026.01.02 02:00:00 100.5 102.0 99.5 101.0',
       '2026.01.02 02:01:00 101.0 103.0 100.0 102.0',
-    ].join('\\n'));
+    ].join('\n'));
     expect(result.bars).toHaveLength(2);
     expect(result.bars[0].volume).toBeUndefined();
   });
@@ -80,7 +80,7 @@ describe('historical CSV import', () => {
       '2026-01-02;02:01:00;101,0;103,0;100,0;102,0;11',
       '2026-01-02;02:02:30;102,0;104,0;101,0;103,0;12',
       '2026-01-02;02:03:30;103,0;105,0;102,0;104,0;13',
-    ].join('\\n'));
+    ].join('\n'));
     expect(result.bars[0].open).toBe(100.5);
     expect(result.mismatchedIntervals).toHaveLength(1);
   });
