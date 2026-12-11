@@ -46,7 +46,7 @@ export default function HistoricalBacktest() {
   const selectedBars = useMemo(() => session ? session.bars.slice(0, cursor + 1) : [], [session, cursor]);
   const currentBar = session?.bars[cursor];
   const progress = session && session.replayEnd >= session.replayStart
-    ? Math.max(0, Math.min(100, ((cursor - session.replayStart) / (session.replayEnd - session.replayStart)) * 100)) : 0;
+    ? (session.replayEnd === session.replayStart ? 100 : Math.max(0, Math.min(100, ((cursor - session.replayStart) / (session.replayEnd - session.replayStart)) * 100))) : 0;
 
   async function importFile(file?: File) {
     if (!file) return;
@@ -182,7 +182,7 @@ export default function HistoricalBacktest() {
       {!session && (
         <section className="oac-historical__setup">
           <label className="oac-historical__drop">
-            <input type="file" accept=".csv,.txt,text/csv,text/plain" disabled={reading} onChange={event => void importFile(event.target.files?.[0])} />
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" disabled={reading} onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void importFile(file); }} />
             <span className="oac-historical__upload-icon">↑</span>
             <strong>{reading ? 'Reading and checking your file…' : parsed ? 'Choose a different CSV file' : 'Import historical CSV'}</strong>
             <span>CSV or TXT · OHLC candles · Headered or headerless files</span>
