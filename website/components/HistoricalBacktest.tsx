@@ -240,6 +240,7 @@ export default function HistoricalBacktest() {
           <div className="oac-historical__chart" ref={host}>
             {!chartReady && !chartError && <div className="oac-historical__chart-message">Preparing chart…</div>}
             {chartError && <div className="oac-historical__chart-message oac-historical__chart-error">{chartError}</div>}
+            {chartReady && cursor < 0 && <div className="oac-historical__chart-message">No earlier candles are available for context. Press Play or Next candle to begin.</div>}
           </div>
           <div className="oac-historical__transport">
             <div className="oac-historical__transport-main">
